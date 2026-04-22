@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵创Ai Design System</title>
+<style>
+  :root {
+    --primary-50: #F5EEFF; --primary-100: #E8D9FF; --primary-200: #D4BBFF;
+    --primary-300: #BF9AFF; --primary-400: #B27EFF; --primary-500: #A468FF;
+    --primary-600: #8B4EE8; --primary-700: #7238CC; --primary-800: #5A28A8;
+    --primary-900: #431C80;
+    --gray-50: #FAFAFB; --gray-100: #F4F3F6; --gray-200: #EAE8EE;
+    --gray-300: #D6D3DD; --gray-400: #B2AEC0; --gray-500: #8D89A0;
+    --gray-600: #6B6783; --gray-700: #4E4A65; --gray-800: #34314A;
+    --gray-900: #1E1C30; --gray-950: #12111F;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Inter, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+    background: var(--gray-50); color: var(--gray-900);
+    line-height: 1.6; padding: 40px 0;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  h1 { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+  h1 span { color: var(--primary-500); }
+  .subtitle { color: var(--gray-500); font-size: 16px; margin-bottom: 48px; }
+  h2 {
+    font-size: 24px; font-weight: 600; margin: 56px 0 24px;
+    padding-bottom: 12px; border-bottom: 2px solid var(--gray-200);
+  }
+  h3 { font-size: 16px; font-weight: 600; margin: 32px 0 16px; color: var(--gray-700); }
+
+  /* Nav */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200); padding: 12px 32px;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .nav-logo { font-weight: 700; font-size: 16px; color: var(--primary-500); }
+  .nav a { color: var(--gray-600); text-decoration: none; font-size: 13px; font-weight: 500; }
+  .nav a:hover { color: var(--primary-500); }
+  body { padding-top: 72px; }
+
+  /* Color palette */
+  .palette { margin-bottom: 32px; }
+  .palette-title {
+    font-size: 14px; font-weight: 600; color: var(--gray-700);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .palette-title .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+  .swatch {
+    width: 100px; cursor: pointer; transition: transform 0.15s;
+  }
+  .swatch:hover { transform: translateY(-2px); }
+  .swatch-color {
+    height: 64px; border-radius: 12px; border: 1px solid var(--gray-200);
+    margin-bottom: 6px; transition: box-shadow 0.15s;
+  }
+  .swatch:hover .swatch-color { box-shadow: 0 4px 12px rgba(164,104,255,0.15); }
+  .swatch-step { font-size: 13px; font-weight: 600; color: var(--gray-700); }
+  .swatch-hex { font-size: 11px; color: var(--gray-500); font-family: 'JetBrains Mono', monospace; }
+  .swatch-color.brand { border: 2px solid var(--primary-500); position: relative; }
+  .swatch-color.brand::after {
+    content: '●'; position: absolute; top: 4px; right: 6px;
+    font-size: 8px; color: var(--primary-500);
+  }
+
+  /* Spacing */
+  .spacing-row {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 8px;
+  }
+  .spacing-label {
+    width: 120px; font-size: 13px; font-weight: 500; color: var(--gray-600);
+    font-family: 'JetBrains Mono', monospace; text-align: right;
+  }
+  .spacing-bar {
+    height: 28px; background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
+    border-radius: 6px; display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 8px; min-width: 4px; transition: width 0.3s;
+  }
+  .spacing-val { font-size: 11px; color: #fff; font-weight: 600; }
+
+  /* Radius */
+  .radius-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .radius-item { text-align: center; }
+  .radius-box {
+    width: 80px; height: 80px; background: var(--primary-50);
+    border: 2px solid var(--primary-300); margin-bottom: 8px;
+  }
+  .radius-name { font-size: 12px; font-weight: 600; color: var(--gray-700); }
+  .radius-val { font-size: 11px; color: var(--gray-500); }
+
+  /* Typography */
+  .type-row {
+    display: flex; align-items: baseline; gap: 24px; padding: 16px 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .type-meta { width: 200px; flex-shrink: 0; }
+  .type-name { font-size: 13px; font-weight: 600; color: var(--primary-600); font-family: monospace; }
+  .type-spec { font-size: 11px; color: var(--gray-500); }
+  .type-sample { color: var(--gray-900); }
+
+  /* Shadows */
+  .shadow-row { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; }
+  .shadow-card {
+    width: 180px; height: 120px; background: #fff; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform 0.2s;
+  }
+  .shadow-card:hover { transform: translateY(-4px); }
+  .shadow-name { font-size: 13px; font-weight: 600; color: var(--gray-700); margin-top: 8px; }
+
+  /* Semantic grid */
+  .semantic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .semantic-item { }
+  .semantic-swatch {
+    height: 48px; border-radius: 8px; border: 1px solid var(--gray-200); margin-bottom: 4px;
+  }
+  .semantic-token { font-size: 11px; font-weight: 500; color: var(--gray-600); word-break: break-all; }
+  .semantic-hex { font-size: 10px; color: var(--gray-400); font-family: monospace; }
+
+  /* Component preview */
+  .component-grid { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .demo-section {
+    background: #fff; border-radius: 16px; padding: 24px;
+    border: 1px solid var(--gray-200); min-width: 280px; flex: 1;
+  }
+  .demo-section h4 { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--gray-700); }
+
+  /* Demo buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; font-weight: 500; cursor: pointer; border: none;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .btn-sm { height: 28px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+  .btn-md { height: 36px; padding: 0 16px; font-size: 14px; border-radius: 12px; }
+  .btn-lg { height: 44px; padding: 0 24px; font-size: 14px; border-radius: 12px; }
+  .btn-xl { height: 52px; padding: 0 32px; font-size: 15px; border-radius: 16px; }
+  .btn-primary { background: var(--primary-500); color: #fff; }
+  .btn-primary:hover { background: var(--primary-600); box-shadow: 0 4px 16px rgba(164,104,255,0.25); }
+  .btn-secondary { background: var(--primary-50); color: var(--primary-600); }
+  .btn-secondary:hover { background: var(--primary-100); }
+  .btn-outline { background: transparent; color: var(--gray-700); border: 1.5px solid var(--gray-300); }
+  .btn-outline:hover { border-color: var(--gray-400); background: var(--gray-50); }
+  .btn-ghost { background: transparent; color: var(--gray-700); }
+  .btn-ghost:hover { background: var(--gray-100); }
+  .btn-danger { background: #FE7485; color: #fff; }
+  .btn-danger:hover { background: #E8566A; }
+  .btn-pill { border-radius: 9999px !important; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  /* Demo inputs */
+  .input-demo {
+    height: 36px; padding: 0 12px; border: 1.5px solid var(--gray-300);
+    border-radius: 8px; font-size: 14px; outline: none;
+    width: 100%; margin-bottom: 8px; transition: all 0.15s;
+    font-family: inherit; background: #fff;
+  }
+  .input-demo:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(164,104,255,0.15); }
+  .input-demo.error { border-color: #FE7485; }
+  .input-demo.error:focus { box-shadow: 0 0 0 3px rgba(254,116,133,0.15); }
+  .input-demo::placeholder { color: var(--gray-400); }
+
+  /* Tags */
+  .tag {
+    display: inline-flex; align-items: center; padding: 4px 8px;
+    border-radius: 8px; font-size: 11px; font-weight: 500;
+  }
+  .tag-pill { border-radius: 9999px; }
+  .tag-default { background: var(--gray-100); color: var(--gray-700); }
+  .tag-primary { background: var(--primary-50); color: #7238CC; }
+  .tag-success { background: #EEFBF5; color: #186548; }
+  .tag-warning { background: #FFFBF0; color: #A67E22; }
+  .tag-error { background: #FFF0F2; color: #A62C42; }
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Chat demo */
+  .chat-demo { max-width: 480px; }
+  .bubble {
+    max-width: 80%; padding: 12px 16px; margin-bottom: 8px;
+    font-size: 14px; line-height: 1.6;
+  }
+  .bubble-ai {
+    background: var(--primary-50); color: var(--gray-900);
+    border-radius: 20px 20px 20px 4px; align-self: flex-start;
+  }
+  .bubble-user {
+    background: var(--gray-100); color: var(--gray-900);
+    border-radius: 20px 20px 4px 20px; margin-left: auto;
+  }
+  .chat-flow { display: flex; flex-direction: column; }
+  .bubble-gap { height: 12px; }
+
+  /* Prompt bar */
+  .prompt-bar-demo {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1.5px solid var(--gray-200);
+    border-radius: 32px; padding: 8px 8px 8px 20px;
+    box-shadow: 0 4px 8px rgba(164,104,255,0.08);
+    transition: all 0.2s;
+  }
+  .prompt-bar-demo:focus-within {
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(164,104,255,0.15), 0 4px 16px rgba(164,104,255,0.12);
+  }
+  .prompt-input {
+    flex: 1; border: none; outline: none; font-size: 15px;
+    font-family: inherit; background: transparent;
+  }
+  .prompt-input::placeholder { color: var(--gray-400); }
+  .send-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--primary-500); color: #fff; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--primary-600); }
+  .send-btn svg { width: 18px; height: 18px; }
+
+  /* Card demo */
+  .card-demo {
+    background: #fff; border-radius: 16px; padding: 20px;
+    border: 1px solid var(--gray-200); transition: all 0.2s;
+    box-shadow: 0 1px 3px rgba(164,104,255,0.06);
+  }
+  .card-demo:hover {
+    box-shadow: 0 4px 8px rgba(164,104,255,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    transform: translateY(-1px);
+  }
+  .card-demo h5 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .card-demo p { font-size: 14px; color: var(--gray-600); }
+
+  /* Toast */
+  .toast-demo {
+    background: #fff; border-radius: 16px; padding: 16px 20px;
+    box-shadow: 0 8px 24px rgba(164,104,255,0.10), 0 4px 8px rgba(0,0,0,0.04);
+    display: flex; align-items: center; gap: 12px; max-width: 400px;
+  }
+  .toast-icon { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .toast-success { background: #EEFBF5; color: #22805E; }
+  .toast-error { background: #FFF0F2; color: #E8566A; }
+  .toast-text { font-size: 14px; }
+
+  /* Table */
+  .table-demo { width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; }
+  .table-demo th {
+    background: var(--gray-50); color: var(--gray-600); font-size: 13px;
+    font-weight: 500; text-align: left; padding: 12px 16px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .table-demo td {
+    padding: 12px 16px; font-size: 14px; border-bottom: 1px solid var(--gray-200);
+  }
+  .table-demo tr:hover td { background: var(--gray-50); }
+
+  /* Sidebar item */
+  .sidebar-demo { width: 240px; padding: 8px; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 8px; font-size: 14px;
+    color: var(--gray-700); cursor: pointer; transition: all 0.1s;
+  }
+  .sidebar-item:hover { background: var(--gray-200); }
+  .sidebar-item.active { background: var(--primary-50); color: var(--primary-600); font-weight: 500; }
+  .sidebar-item .icon { width: 20px; text-align: center; }
+
+  /* Tooltip demo */
+  .tooltip-demo {
+    background: var(--gray-800); color: #fff; padding: 6px 10px;
+    border-radius: 12px; font-size: 13px; display: inline-block;
+  }
+
+  /* Code */
+  code, .code-demo {
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .code-block-demo {
+    background: var(--gray-900); color: var(--gray-200); padding: 16px;
+    border-radius: 8px; font-size: 13px; line-height: 1.7;
+    font-family: 'JetBrains Mono', monospace; overflow-x: auto;
+  }
+  .code-header {
+    background: var(--gray-800); color: var(--gray-400); padding: 8px 16px;
+    border-radius: 8px 8px 0 0; font-size: 12px; margin-bottom: -1px;
+  }
+  .code-block-demo.with-header { border-radius: 0 0 8px 8px; }
+  .inline-code {
+    background: var(--primary-50); color: #7238CC; padding: 2px 6px;
+    border-radius: 4px; font-size: 13px; font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media (max-width: 768px) {
+    .container { padding: 0 16px; }
+    .swatches { gap: 4px; }
+    .swatch { width: 70px; }
+    .swatch-color { height: 48px; border-radius: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">灵创Ai</div>
+  <a href="#colors">Colors</a>
+  <a href="#spacing">Spacing</a>
+  <a href="#radius">Radius</a>
+  <a href="#typography">Typography</a>
+  <a href="#shadows">Shadows</a>
+  <a href="#semantic">Semantic</a>
+  <a href="#components">Components</a>
+</nav>
+
+<div class="container">
+
+<h1>灵创<span>Ai</span> Design System</h1>
+<p class="subtitle">B端 AIGC 产品设计规范 · 灵动紫 #A468FF · Claude-style 大圆角</p>
+
+<!-- ===== COLORS ===== -->
+<h2 id="colors">Color Palette</h2>
+
+<div class="palette">
+  <div class="palette-title"><span class="dot" style="background:#A468FF"></span>灵动紫 Primary · #A468FF</div>
+  <div class="swatches" id="primary-swatches"></div>
+</div>
+<div class="palette">
+  <div class="palette-title"><span class="dot" style="background:#6B36FA"></span>深紫 DeepPurple · #6B36FA</div>
+  <div class="swatches" id="deeppurple-swatches"></div>
+</div>
+<div class="palette">
+  <div class="palette-title"><span class="dot" style="background:#FE7485"></span>创意红 Red · #FE7485</div>
+  <div class="swatches" id="red-swatches"></div>
+</div>
+<div class="palette">
+  <div class="palette-title"><span class="dot" style="background:#FFD269"></span>萤火黄 Yellow · #FFD269</div>
+  <div class="swatches" id="yellow-swatches"></div>
+</div>
+<div class="palette">
+  <div class="palette-title"><span class="dot" style="background:#3DB88C"></span>成功绿 Green · #3DB88C</div>
+  <div class="swatches" id="green-swatches"></div>
+</div>
+<div class="palette">
+  <div class="palette-title"><span class="dot" style="background:#8D89A0"></span>冷紫灰 Gray</div>
+  <div class="swatches" id="gray-swatches"></div>
+</div>
+
+<!-- ===== SPACING ===== -->
+<h2 id="spacing">Spacing Scale (4px Grid)</h2>
+<div id="spacing-bars"></div>
+
+<!-- ===== RADIUS ===== -->
+<h2 id="radius">Border Radius</h2>
+<div class="radius-row" id="radius-boxes"></div>
+
+<!-- ===== TYPOGRAPHY ===== -->
+<h2 id="typography">Typography</h2>
+<div id="type-samples"></div>
+
+<!-- ===== SHADOWS ===== -->
+<h2 id="shadows">Shadow Scale</h2>
+<div class="shadow-row" id="shadow-cards"></div>
+
+<!-- ===== SEMANTIC ===== -->
+<h2 id="semantic">Semantic Tokens</h2>
+<h3>Surface</h3>
+<div class="semantic-grid" id="semantic-surface"></div>
+<h3>Text</h3>
+<div class="semantic-grid" id="semantic-text"></div>
+<h3>Border</h3>
+<div class="semantic-grid" id="semantic-border"></div>
+<h3>Icon</h3>
+<div class="semantic-grid" id="semantic-icon"></div>
+
+<!-- ===== COMPONENTS ===== -->
+<h2 id="components">Component Preview</h2>
+
+<div class="component-grid">
+
+  <!-- Buttons -->
+  <div class="demo-section" style="flex:2; min-width: 400px;">
+    <h4>Button</h4>
+    <div class="btn-row">
+      <button class="btn btn-sm btn-primary">Small</button>
+      <button class="btn btn-md btn-primary">Medium</button>
+      <button class="btn btn-lg btn-primary">Large</button>
+      <button class="btn btn-xl btn-primary">Extra Large</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-md btn-primary">Primary</button>
+      <button class="btn btn-md btn-secondary">Secondary</button>
+      <button class="btn btn-md btn-outline">Outline</button>
+      <button class="btn btn-md btn-ghost">Ghost</button>
+      <button class="btn btn-md btn-danger">Danger</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-md btn-primary btn-pill">Pill Primary</button>
+      <button class="btn btn-md btn-secondary btn-pill">Pill Secondary</button>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="demo-section">
+    <h4>Input</h4>
+    <input class="input-demo" placeholder="请输入内容..." />
+    <input class="input-demo" value="已填写内容" />
+    <input class="input-demo error" value="错误状态" />
+  </div>
+
+  <!-- Tags -->
+  <div class="demo-section">
+    <h4>Tag</h4>
+    <div class="tag-row" style="margin-bottom:8px">
+      <span class="tag tag-default">Default</span>
+      <span class="tag tag-primary">Primary</span>
+      <span class="tag tag-success">Success</span>
+      <span class="tag tag-warning">Warning</span>
+      <span class="tag tag-error">Error</span>
+    </div>
+    <div class="tag-row">
+      <span class="tag tag-default tag-pill">Default</span>
+      <span class="tag tag-primary tag-pill">GPT-4o</span>
+      <span class="tag tag-success tag-pill">Online</span>
+      <span class="tag tag-warning tag-pill">Beta</span>
+      <span class="tag tag-error tag-pill">Overdue</span>
+    </div>
+  </div>
+
+  <!-- Card -->
+  <div class="demo-section">
+    <h4>Card</h4>
+    <div class="card-demo">
+      <h5>生成结果</h5>
+      <p>AI 已根据你的需求生成了 3 个方案，点击查看详情。</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="demo-section">
+    <h4>Toast</h4>
+    <div class="toast-demo" style="margin-bottom:12px">
+      <div class="toast-icon toast-success">✓</div>
+      <div class="toast-text">内容已成功生成</div>
+    </div>
+    <div class="toast-demo">
+      <div class="toast-icon toast-error">✕</div>
+      <div class="toast-text">生成失败，请重试</div>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div class="demo-section">
+    <h4>Tooltip</h4>
+    <div class="tooltip-demo">这是一个提示文本</div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="demo-section">
+    <h4>Sidebar</h4>
+    <div class="sidebar-demo">
+      <div class="sidebar-item active"><span class="icon">💬</span> 新对话</div>
+      <div class="sidebar-item"><span class="icon">📝</span> 文案生成</div>
+      <div class="sidebar-item"><span class="icon">🎨</span> 图片创作</div>
+      <div class="sidebar-item"><span class="icon">📊</span> 数据分析</div>
+      <div class="sidebar-item"><span class="icon">⚙️</span> 设置</div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="demo-section" style="flex:2; min-width: 400px;">
+    <h4>Table</h4>
+    <table class="table-demo">
+      <thead><tr><th>模型</th><th>状态</th><th>调用次数</th><th>平均耗时</th></tr></thead>
+      <tbody>
+        <tr><td>灵创 Pro</td><td><span class="tag tag-success tag-pill">运行中</span></td><td>12,450</td><td>1.2s</td></tr>
+        <tr><td>灵创 Lite</td><td><span class="tag tag-success tag-pill">运行中</span></td><td>8,320</td><td>0.6s</td></tr>
+        <tr><td>灵创 Vision</td><td><span class="tag tag-warning tag-pill">维护中</span></td><td>3,108</td><td>2.8s</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Code Block -->
+  <div class="demo-section" style="flex:2; min-width: 400px;">
+    <h4>Code Block & Inline Code</h4>
+    <p style="font-size:14px; color:var(--gray-700); margin-bottom:12px;">
+      使用 <span class="inline-code">prompt.generate()</span> 方法调用模型
+    </p>
+    <div class="code-header">typescript</div>
+    <div class="code-block-demo with-header">
+<span style="color:#BF9AFF">const</span> result = <span style="color:#BF9AFF">await</span> lingchuang.<span style="color:#FFD269">generate</span>({
+  <span style="color:#72DEB0">model</span>: <span style="color:#FE7485">"lingchuang-pro"</span>,
+  <span style="color:#72DEB0">prompt</span>: userInput,
+  <span style="color:#72DEB0">temperature</span>: <span style="color:#FFD269">0.7</span>,
+});</div>
+  </div>
+
+  <!-- Chat Bubbles -->
+  <div class="demo-section" style="flex:2; min-width: 400px;">
+    <h4>Chat Bubbles + Prompt Bar</h4>
+    <div class="chat-demo">
+      <div class="chat-flow">
+        <div class="bubble bubble-user">帮我写一段产品介绍</div>
+        <div class="bubble-gap"></div>
+        <div class="bubble bubble-ai">好的！请告诉我你的产品名称、核心功能和目标用户，我来为你生成一段专业的产品介绍。</div>
+        <div style="height:4px"></div>
+        <div class="bubble bubble-ai">你也可以直接粘贴现有的文案，我帮你优化。</div>
+        <div class="bubble-gap"></div>
+        <div class="bubble bubble-user">灵创Ai，一个面向企业的 AIGC 内容平台</div>
+        <div class="bubble-gap"></div>
+        <div class="bubble bubble-ai">
+          <strong>灵创Ai</strong> — 企业级 AIGC 内容创作平台<br><br>
+          灵创Ai 为企业提供一站式 AI 内容生成解决方案，覆盖文案、图像、视频等多种创作场景，让每个团队成员都能高效产出专业级内容。
+        </div>
+      </div>
+      <div style="height:20px"></div>
+      <div class="prompt-bar-demo">
+        <input class="prompt-input" placeholder="输入你的创意，灵创Ai 帮你实现..." />
+        <button class="send-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+// Color palettes
+const palettes = {
+  primary: { '50':'#F5EEFF','100':'#E8D9FF','200':'#D4BBFF','300':'#BF9AFF','400':'#B27EFF','500':'#A468FF','600':'#8B4EE8','700':'#7238CC','800':'#5A28A8','900':'#431C80' },
+  deeppurple: { '50':'#F0EAFF','100':'#DDD0FE','200':'#C0ABFD','300':'#A082FC','400':'#865CFB','500':'#6B36FA','600':'#5728D9','700':'#441DB8','800':'#331497','900':'#240E70' },
+  red: { '50':'#FFF0F2','100':'#FFD9DE','200':'#FFB3BD','300':'#FF939F','400':'#FE7485','500':'#E8566A','600':'#CC3E55','700':'#A62C42','800':'#801E32','900':'#5C1224' },
+  yellow: { '50':'#FFFBF0','100':'#FFF2D4','200':'#FFE6AB','300':'#FFDC88','400':'#FFD269','500':'#E8B84A','600':'#CC9E33','700':'#A67E22','800':'#806015','900':'#5C440D' },
+  green: { '50':'#EEFBF5','100':'#D4F5E5','200':'#A8EBCC','300':'#72DEB0','400':'#3DB88C','500':'#2E9B74','600':'#22805E','700':'#186548','800':'#104D36','900':'#0A3826' },
+  gray: { '50':'#FAFAFB','100':'#F4F3F6','200':'#EAE8EE','300':'#D6D3DD','400':'#B2AEC0','500':'#8D89A0','600':'#6B6783','700':'#4E4A65','800':'#34314A','900':'#1E1C30' },
+};
+const brandSteps = { primary:'500', deeppurple:'500', red:'400', yellow:'400', green:'400' };
+
+Object.entries(palettes).forEach(([name, colors]) => {
+  const container = document.getElementById(`${name}-swatches`);
+  Object.entries(colors).forEach(([step, hex]) => {
+    const isBrand = brandSteps[name] === step;
+    container.innerHTML += `
+      <div class="swatch" onclick="navigator.clipboard.writeText('${hex}')">
+        <div class="swatch-color${isBrand?' brand':''}" style="background:${hex}"></div>
+        <div class="swatch-step">${step}</div>
+        <div class="swatch-hex">${hex}</div>
+      </div>`;
+  });
+});
+
+// Spacing
+const spacings = [[0,0],[1,4],[2,8],[3,12],[4,16],[5,20],[6,24],[8,32],[10,40],[12,48],[16,64],[20,80]];
+const spacingEl = document.getElementById('spacing-bars');
+spacings.forEach(([n,v]) => {
+  spacingEl.innerHTML += `
+    <div class="spacing-row">
+      <div class="spacing-label">space-${n} · ${v}px</div>
+      <div class="spacing-bar" style="width:${Math.max(v*3,4)}px"><span class="spacing-val">${v||''}</span></div>
+    </div>`;
+});
+
+// Radius
+const radii = [['none',0],['xs',4],['sm',8],['md',12],['lg',16],['xl',20],['2xl',24],['3xl',32],['full',40]];
+const radiusEl = document.getElementById('radius-boxes');
+radii.forEach(([name,val]) => {
+  radiusEl.innerHTML += `
+    <div class="radius-item">
+      <div class="radius-box" style="border-radius:${val}px"></div>
+      <div class="radius-name">${name}</div>
+      <div class="radius-val">${val === 40 ? '9999' : val}px</div>
+    </div>`;
+});
+
+// Typography
+const types = [
+  ['heading-4xl','36px · Bold','灵创Ai 让创造更智能',36,'700'],
+  ['heading-3xl','30px · Bold','灵创Ai 让创造更智能',30,'700'],
+  ['heading-2xl','24px · SemiBold','灵创Ai 让创造更智能',24,'600'],
+  ['heading-xl','20px · SemiBold','灵创Ai 让创造更智能',20,'600'],
+  ['heading-lg','18px · SemiBold','页面区块标题 Section Title',18,'600'],
+  ['heading-md','16px · SemiBold','卡片标题 Card Title',16,'600'],
+  ['body-lg','15px · Regular','AI 正在分析你的需求，请稍候...',15,'400'],
+  ['body-md','14px · Regular','AI 正在分析你的需求，这是正文默认字体大小。',14,'400'],
+  ['body-sm','13px · Regular','次要文字、表格内容、描述信息',13,'400'],
+  ['body-xs','11px · Regular','辅助标注 · 时间戳 · 2024-01-15 10:30',11,'400'],
+  ['label-lg','14px · Medium','Button Label 按钮文字',14,'500'],
+  ['label-md','13px · Medium','Tab Label 标签文字',13,'500'],
+  ['label-sm','11px · Medium','BADGE · TAG · 标记',11,'500'],
+];
+const typeEl = document.getElementById('type-samples');
+types.forEach(([name,spec,sample,size,weight]) => {
+  typeEl.innerHTML += `
+    <div class="type-row">
+      <div class="type-meta">
+        <div class="type-name">${name}</div>
+        <div class="type-spec">${spec}</div>
+      </div>
+      <div class="type-sample" style="font-size:${size}px;font-weight:${weight}">${sample}</div>
+    </div>`;
+});
+
+// Shadows
+const shadowEl = document.getElementById('shadow-cards');
+const shadowDefs = [
+  ['shadow-xs','0 1px 2px rgba(164,104,255,0.04)'],
+  ['shadow-sm','0 1px 3px rgba(164,104,255,0.06), 0 1px 2px rgba(0,0,0,0.04)'],
+  ['shadow-md','0 4px 8px rgba(164,104,255,0.08), 0 2px 4px rgba(0,0,0,0.04)'],
+  ['shadow-lg','0 8px 24px rgba(164,104,255,0.10), 0 4px 8px rgba(0,0,0,0.04)'],
+  ['shadow-xl','0 16px 48px rgba(164,104,255,0.12), 0 8px 16px rgba(0,0,0,0.06)'],
+  ['primary-glow','0 0 0 3px rgba(164,104,255,0.15), 0 0 16px 2px rgba(164,104,255,0.20)'],
+];
+shadowDefs.forEach(([name,shadow]) => {
+  shadowEl.innerHTML += `
+    <div>
+      <div class="shadow-card" style="box-shadow:${shadow}"></div>
+      <div class="shadow-name">${name}</div>
+    </div>`;
+});
+
+// Semantic tokens
+const semanticGroups = {
+  surface: [
+    ['page','#FAFAFB'],['card','#FFFFFF'],['sidebar','#F4F3F6'],['hover','#F4F3F6'],
+    ['active','#EAE8EE'],['selected','#F5EEFF'],['highlight','#E8D9FF'],
+    ['ai-bubble','#F5EEFF'],['user-bubble','#F4F3F6'],['code-block','#1E1C30'],
+    ['success','#EEFBF5'],['warning','#FFFBF0'],['error','#FFF0F2'],['info','#F5EEFF'],
+  ],
+  text: [
+    ['primary','#1E1C30'],['secondary','#6B6783'],['tertiary','#8D89A0'],
+    ['placeholder','#B2AEC0'],['disabled','#D6D3DD'],['brand','#A468FF'],
+    ['link','#8B4EE8'],['success','#22805E'],['warning','#A67E22'],['error','#E8566A'],
+  ],
+  border: [
+    ['default','#EAE8EE'],['strong','#D6D3DD'],['hover','#B2AEC0'],
+    ['focus','#A468FF'],['error','#FE7485'],['success','#3DB88C'],
+  ],
+  icon: [
+    ['primary','#4E4A65'],['secondary','#8D89A0'],['brand','#A468FF'],
+    ['success','#3DB88C'],['warning','#E8B84A'],['error','#FE7485'],
+  ],
+};
+Object.entries(semanticGroups).forEach(([group, tokens]) => {
+  const el = document.getElementById(`semantic-${group}`);
+  tokens.forEach(([name, hex]) => {
+    el.innerHTML += `
+      <div class="semantic-item">
+        <div class="semantic-swatch" style="background:${hex}"></div>
+        <div class="semantic-token">${group}/${name}</div>
+        <div class="semantic-hex">${hex}</div>
+      </div>`;
+  });
+});
+</script>
+
+</body>
+</html>
